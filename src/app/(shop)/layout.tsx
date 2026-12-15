@@ -2,6 +2,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { prisma } from "@/lib/prisma";
 
+// Catálogo siempre dinámico: lee stock/precios desde Supabase en runtime.
+export const dynamic = "force-dynamic";
+
 export default async function ShopLayout({
   children,
 }: {
