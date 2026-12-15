@@ -19,11 +19,17 @@ import {
 
 export const metadata = { title: "Inventario" };
 
-export default async function InventoryPage() {
+type SearchParams = Promise<{ ok?: string }>;
+
+export default async function InventoryPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
   const products = await prisma.product.findMany({
-    where: { active: true },
     include: { category: true },
-    orderBy: { name: "asc" },
+    orderBy: [{ active: "desc" }, { name: "asc" }],
   });
 
   return (
@@ -35,6 +41,12 @@ export default async function InventoryPage() {
         </p>
       </div>
 
+      {params.ok === "1" ? (
+        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          Movimiento registrado correctamente.
+        </div>
+      ) : null}
+
       <Card className="rounded-2xl border-border/70 shadow-sm">
         <CardHeader>
           <CardTitle className="font-[family-name:var(--font-display)]">
@@ -42,14 +54,15 @@ export default async function InventoryPage() {
           </CardTitle>
           <CardDescription>
             En ajuste, la cantidad es el stock objetivo final. Una salida con
-            stock 0 muestra un mensaje claro (no error de servidor).
+            stock 0 muestra un mensaje claro (no error de servidor). También
+            puedes ajustar productos ocultos del catálogo.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <InventoryMovementForm
             products={products.map((p) => ({
               id: p.id,
-              name: p.name,
+              name: p.active ? p.name : `${p.name} (oculto)`,
               stock: p.stock,
             }))}
           />
@@ -78,7 +91,14 @@ export default async function InventoryPage() {
                 const out = p.stock <= 0;
                 return (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.name}</TableCell>
+                    <TableCell className="font-medium">
+                      {p.name}
+                      {!p.active ? (
+                        <Badge variant="secondary" className="ml-2">
+                          Oculto
+                        </Badge>
+                      ) : null}
+                    </TableCell>
                     <TableCell>{p.category.name}</TableCell>
                     <TableCell>
                       <span className="mr-2">{p.stock}</span>

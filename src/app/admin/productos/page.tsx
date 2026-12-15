@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { formatCLP } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import { createCategory, toggleProductActive } from "../actions";
+import { toggleProductActive } from "../actions";
+import { CategoryCreateForm } from "@/components/CategoryCreateForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,17 +138,7 @@ export default async function AdminProductsPage({
           <CardTitle className="text-base">Nueva categoría</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={createCategory} className="flex flex-wrap gap-2">
-            <Input
-              name="name"
-              placeholder="Nombre de categoría"
-              required
-              className="max-w-xs rounded-xl"
-            />
-            <Button type="submit" variant="outline" className="rounded-full">
-              Agregar
-            </Button>
-          </form>
+          <CategoryCreateForm />
         </CardContent>
       </Card>
 

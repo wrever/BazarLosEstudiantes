@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ClipboardList,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Package,
@@ -21,6 +22,7 @@ const links = [
   { href: "/admin/inventario", label: "Inventario", icon: Warehouse },
   { href: "/admin/movimientos", label: "Movimientos", icon: ClipboardList },
   { href: "/admin/negocio", label: "Negocio", icon: Store },
+  { href: "/admin/cuenta", label: "Cuenta", icon: KeyRound },
 ];
 
 export function AdminNav() {

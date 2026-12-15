@@ -1,5 +1,6 @@
 "use server";
 
+import bcrypt from "bcryptjs";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -66,6 +67,12 @@ export async function saveProduct(
     );
 
     const slug = slugify(name);
+    if (!slug) {
+      return {
+        ok: false,
+        message: "El nombre debe incluir letras o números.",
+      };
+    }
 
     if (id) {
       await prisma.product.update({
@@ -125,6 +132,7 @@ export async function saveProduct(
   revalidatePath("/admin");
   revalidatePath("/admin/productos");
   revalidatePath("/admin/inventario");
+  revalidatePath("/producto");
   redirect("/admin/productos");
 }
 
@@ -140,26 +148,108 @@ export async function toggleProductActive(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/admin/productos");
+  revalidatePath("/admin/inventario");
 }
 
-export async function createCategory(formData: FormData) {
+export async function createCategory(
+  _prev: ActionState | undefined,
+  formData: FormData,
+): Promise<ActionState> {
   await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
-  if (!name) throw new Error("Nombre de categoría requerido.");
+  if (!name) {
+    return { ok: false, message: "Nombre de categoría requerido." };
+  }
+
+  const slug = slugify(name);
+  if (!slug) {
+    return {
+      ok: false,
+      message: "Usa un nombre con letras o números.",
+    };
+  }
 
   try {
     await prisma.category.create({
-      data: { name, slug: slugify(name) },
+      data: { name, slug },
     });
   } catch (error) {
     if (isPrismaUniqueError(error)) {
-      throw new Error("Esa categoría ya existe.");
+      return { ok: false, message: "Esa categoría ya existe." };
     }
-    throw error;
+    const msg =
+      error instanceof Error
+        ? error.message
+        : "No se pudo crear la categoría.";
+    return { ok: false, message: msg };
   }
 
   revalidatePath("/admin/productos");
   revalidatePath("/");
+  return { ok: true, message: "Categoría creada." };
+}
+
+export async function changePassword(
+  _prev: ActionState | undefined,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireAdmin();
+  const userId = session.user.id;
+  if (!userId) {
+    return { ok: false, message: "Sesión inválida. Vuelve a iniciar sesión." };
+  }
+
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    return { ok: false, message: "Completa todos los campos." };
+  }
+  if (newPassword.length < 6) {
+    return {
+      ok: false,
+      message: "La nueva contraseña debe tener al menos 6 caracteres.",
+    };
+  }
+  if (newPassword !== confirmPassword) {
+    return { ok: false, message: "La confirmación no coincide." };
+  }
+  if (currentPassword === newPassword) {
+    return {
+      ok: false,
+      message: "La nueva contraseña debe ser distinta a la actual.",
+    };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      return { ok: false, message: "Usuario no encontrado." };
+    }
+
+    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!ok) {
+      return { ok: false, message: "La contraseña actual no es correcta." };
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+  } catch (error) {
+    const msg =
+      error instanceof Error
+        ? error.message
+        : "No se pudo cambiar la contraseña.";
+    return { ok: false, message: msg };
+  }
+
+  return {
+    ok: true,
+    message: "Contraseña actualizada. Úsala en el próximo ingreso.",
+  };
 }
 
 export async function registerMovement(
