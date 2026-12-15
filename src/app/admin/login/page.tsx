@@ -77,6 +77,7 @@ export default function AdminLoginPage() {
                 type="email"
                 required
                 autoComplete="username"
+                placeholder="correo@ejemplo.cl"
                 className="h-11 rounded-xl"
               />
             </div>
