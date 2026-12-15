@@ -72,7 +72,7 @@ export default async function MovementsPage() {
           </Table>
           {movements.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Sin movimientos registrados.
+              Sin movimientos registrados. Usa Inventario para crear el primero.
             </p>
           ) : null}
         </CardContent>
