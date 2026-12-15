@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerMovement, type ActionState } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,10 @@ export function InventoryMovementForm({
   products: ProductOption[];
 }) {
   const [state, action, pending] = useActionState(registerMovement, initial);
+  const [productId, setProductId] = useState("");
+  const [type, setType] = useState("ENTRADA");
+  const [quantity, setQuantity] = useState("");
+  const [note, setNote] = useState("");
 
   return (
     <form action={action} className="grid gap-4 md:grid-cols-2">
@@ -31,7 +35,8 @@ export function InventoryMovementForm({
           id="productId"
           name="productId"
           required
-          defaultValue=""
+          value={productId}
+          onChange={(e) => setProductId(e.target.value)}
           className="flex h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
         >
           <option value="" disabled>
@@ -50,7 +55,8 @@ export function InventoryMovementForm({
           id="type"
           name="type"
           required
-          defaultValue="ENTRADA"
+          value={type}
+          onChange={(e) => setType(e.target.value)}
           className="flex h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
         >
           <option value="ENTRADA">Entrada</option>
@@ -59,7 +65,9 @@ export function InventoryMovementForm({
         </select>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="quantity">Cantidad</Label>
+        <Label htmlFor="quantity">
+          {type === "AJUSTE" ? "Stock objetivo" : "Cantidad"}
+        </Label>
         <Input
           id="quantity"
           name="quantity"
@@ -67,6 +75,8 @@ export function InventoryMovementForm({
           min={0}
           step={1}
           required
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
           className="h-11 rounded-xl"
         />
       </div>
@@ -76,6 +86,8 @@ export function InventoryMovementForm({
           id="note"
           name="note"
           placeholder="Ej: compra a proveedor"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
           className="h-11 rounded-xl"
         />
       </div>
