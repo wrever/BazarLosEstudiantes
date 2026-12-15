@@ -27,6 +27,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 Panel: [http://localhost:3000/admin](http://localhost:3000/admin)
 
+En el panel puedes gestionar productos, inventario, datos del negocio y la contraseña en **Cuenta**.
+
 Credenciales por defecto (seed):
 
 - Correo: `sandra@bazar.local`
