@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { formatSantiagoDateTime } from "@/lib/santiago-time";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -21,7 +23,7 @@ export default async function MovementsPage() {
   const movements = await prisma.inventoryMovement.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
-    include: { product: true },
+    include: { product: true, sale: true },
   });
 
   return (
@@ -50,13 +52,14 @@ export default async function MovementsPage() {
                 <TableHead>Tipo</TableHead>
                 <TableHead>Cantidad</TableHead>
                 <TableHead>Nota</TableHead>
+                <TableHead>Venta</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {movements.map((m) => (
                 <TableRow key={m.id}>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
-                    {m.createdAt.toLocaleString("es-CL")}
+                    {formatSantiagoDateTime(m.createdAt)}
                   </TableCell>
                   <TableCell className="font-medium">{m.product.name}</TableCell>
                   <TableCell>
@@ -65,6 +68,15 @@ export default async function MovementsPage() {
                   <TableCell>{m.quantity}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {m.note ?? "—"}
+                  </TableCell>
+                  <TableCell>
+                    {m.saleId ? (
+                      <Link href="/admin/ventas?periodo=todo" className="text-sm underline">
+                        Ver venta
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

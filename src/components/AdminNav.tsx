@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Package,
+  Receipt,
   Store,
   Warehouse,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/admin", label: "Resumen", icon: LayoutDashboard },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/ventas", label: "Ventas", icon: Receipt },
   { href: "/admin/inventario", label: "Inventario", icon: Warehouse },
   { href: "/admin/movimientos", label: "Movimientos", icon: ClipboardList },
   { href: "/admin/negocio", label: "Negocio", icon: Store },
