@@ -1,6 +1,12 @@
 import Link from "next/link";
-import { AlertTriangle, PackagePlus } from "lucide-react";
+import { AlertTriangle, PackagePlus, Receipt } from "lucide-react";
+import { formatCLP } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import {
+  formatSantiagoDateTime,
+  santiagoDayRange,
+  todayInSantiago,
+} from "@/lib/santiago-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,10 +28,10 @@ import {
 export const metadata = { title: "Admin" };
 
 export default async function AdminDashboardPage() {
-  const [productCount, activeCount, outOfStock, products, recentMoves] =
+  const today = santiagoDayRange(todayInSantiago());
+  const [productCount, outOfStock, products, recentMoves, todaySales] =
     await Promise.all([
       prisma.product.count(),
-      prisma.product.count({ where: { active: true } }),
       prisma.product.count({ where: { active: true, stock: 0 } }),
       prisma.product.findMany({
         where: { active: true },
@@ -36,15 +42,24 @@ export default async function AdminDashboardPage() {
         orderBy: { createdAt: "desc" },
         include: { product: true },
       }),
+      prisma.sale.findMany({
+        where: {
+          cancelledAt: null,
+          createdAt: { gte: today.start, lt: today.end },
+        },
+        select: { total: true },
+      }),
     ]);
 
   const low = products.filter((p) => p.stock > 0 && p.stock <= p.minStock);
 
+  const todayTotal = todaySales.reduce((sum, sale) => sum + sale.total, 0);
   const stats = [
-    { label: "Productos", value: productCount },
-    { label: "Activos", value: activeCount },
-    { label: "Stock bajo", value: low.length },
-    { label: "Agotados", value: outOfStock },
+    { label: "Ventas de hoy", value: String(todaySales.length) },
+    { label: "Total de hoy", value: formatCLP(todayTotal) },
+    { label: "Productos", value: String(productCount) },
+    { label: "Stock bajo", value: String(low.length) },
+    { label: "Agotados", value: String(outOfStock) },
   ];
 
   return (
@@ -58,6 +73,12 @@ export default async function AdminDashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild className="rounded-full">
+            <Link href="/admin/ventas">
+              <Receipt className="size-4" />
+              Registrar venta
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
             <Link href="/admin/productos/nuevo">
               <PackagePlus className="size-4" />
               Nuevo producto
@@ -69,7 +90,7 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((s) => (
           <Card key={s.label} className="rounded-2xl border-border/70 shadow-sm">
             <CardHeader className="pb-2">
@@ -130,7 +151,7 @@ export default async function AdminDashboardPage() {
                 {recentMoves.map((m) => (
                   <TableRow key={m.id}>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {m.createdAt.toLocaleString("es-CL")}
+                      {formatSantiagoDateTime(m.createdAt)}
                     </TableCell>
                     <TableCell className="font-medium">{m.product.name}</TableCell>
                     <TableCell>

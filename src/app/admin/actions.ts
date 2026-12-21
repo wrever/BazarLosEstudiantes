@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { MovementType } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { applyStockMovement, isPrismaUniqueError } from "@/lib/inventory";
+import { cancelSale, isSaleChannel, registerSale } from "@/lib/sales";
 import {
   isValidChileMobile,
   normalizeChilePhone,
@@ -292,6 +293,68 @@ export async function registerMovement(
   revalidatePath("/admin/movimientos");
   revalidatePath("/admin/productos");
   redirect("/admin/inventario?ok=1");
+}
+
+export async function registerSaleAction(
+  _prev: ActionState | undefined,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+
+  try {
+    const channel = String(formData.get("channel") ?? "");
+    const note = String(formData.get("note") ?? "").trim() || undefined;
+    const productIds = formData.getAll("productId").map(String);
+    const quantities = formData.getAll("quantity").map((value) => Number(value));
+
+    if (!isSaleChannel(channel)) {
+      return { ok: false, message: "Elige cómo se concretó la venta." };
+    }
+    if (productIds.length === 0 || productIds.length !== quantities.length) {
+      return { ok: false, message: "Agrega al menos un producto vendido." };
+    }
+
+    await registerSale({
+      channel,
+      note,
+      lines: productIds.map((productId, index) => ({
+        productId,
+        quantity: quantities[index],
+      })),
+    });
+  } catch (error) {
+    const msg =
+      error instanceof Error ? error.message : "No se pudo registrar la venta.";
+    return { ok: false, message: msg };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/admin/ventas");
+  revalidatePath("/admin/inventario");
+  revalidatePath("/admin/movimientos");
+  revalidatePath("/admin/productos");
+  redirect("/admin/ventas?ok=1");
+}
+
+export async function cancelSaleAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  try {
+    await cancelSale(id);
+  } catch {
+    redirect("/admin/ventas?error=anular");
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/admin/ventas");
+  revalidatePath("/admin/inventario");
+  revalidatePath("/admin/movimientos");
+  revalidatePath("/admin/productos");
+  redirect("/admin/ventas?ok=anulada");
 }
 
 export async function saveBusinessInfo(

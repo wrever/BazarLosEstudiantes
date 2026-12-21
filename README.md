@@ -27,7 +27,7 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 Panel: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-En el panel puedes gestionar productos, inventario, datos del negocio y la contraseña en **Cuenta**.
+En el panel puedes gestionar productos, ventas, inventario, datos del negocio y la contraseña en **Cuenta**. Cuando se concreta una venta, por ejemplo por WhatsApp, se registra en **Ventas**: baja el stock y queda el movimiento. Ahí también se filtran las ventas del día, de la semana, del mes o de un mes elegido.
 
 Credenciales por defecto (seed):
 
