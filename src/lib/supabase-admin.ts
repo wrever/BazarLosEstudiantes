@@ -24,23 +24,32 @@ export async function uploadProductImage(file: File): Promise<string> {
   if (file.size > 2 * 1024 * 1024) {
     throw new Error("La imagen no puede superar 2 MB.");
   }
+  const name = file.name.toLowerCase();
   const type = file.type || "";
-  if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(type)) {
+  const looksPng = type.includes("png") || name.endsWith(".png");
+  const looksWebp = type.includes("webp") || name.endsWith(".webp");
+  const looksJpg =
+    type.includes("jpeg") ||
+    type.includes("jpg") ||
+    name.endsWith(".jpg") ||
+    name.endsWith(".jpeg");
+  if (!looksPng && !looksWebp && !looksJpg) {
     throw new Error("Solo se permiten imágenes JPG, PNG o WEBP.");
   }
 
   const supabase = getSupabaseAdmin();
-  const ext = type.includes("png")
-    ? "png"
-    : type.includes("webp")
-      ? "webp"
-      : "jpg";
+  const ext = looksPng ? "png" : looksWebp ? "webp" : "jpg";
+  const contentType = looksPng
+    ? "image/png"
+    : looksWebp
+      ? "image/webp"
+      : "image/jpeg";
   const path = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const { error } = await supabase.storage
     .from("product-images")
-    .upload(path, buffer, { contentType: type, upsert: false });
+    .upload(path, buffer, { contentType, upsert: false });
 
   if (error) {
     throw new Error(`No se pudo subir la imagen: ${error.message}`);

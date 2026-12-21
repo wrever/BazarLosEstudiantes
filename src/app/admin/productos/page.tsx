@@ -147,7 +147,7 @@ export default async function AdminProductsPage({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nombre</TableHead>
+                <TableHead>Producto</TableHead>
                 <TableHead>Categoría</TableHead>
                 <TableHead>Precio</TableHead>
                 <TableHead>Stock</TableHead>
@@ -159,12 +159,25 @@ export default async function AdminProductsPage({
               {products.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium">
-                    {p.name}
-                    {p.stock > 0 && p.stock <= p.minStock ? (
-                      <Badge variant="outline" className="ml-2">
-                        Bajo
-                      </Badge>
-                    ) : null}
+                    <div className="flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={
+                          p.imageUrl ||
+                          "https://placehold.co/80x80/e8f1f0/4d6569?text=·"
+                        }
+                        alt=""
+                        className="size-10 shrink-0 rounded-lg object-cover ring-1 ring-border"
+                      />
+                      <span>
+                        {p.name}
+                        {p.stock > 0 && p.stock <= p.minStock ? (
+                          <Badge variant="outline" className="ml-2">
+                            Bajo
+                          </Badge>
+                        ) : null}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell>{p.category.name}</TableCell>
                   <TableCell>{formatCLP(p.price)}</TableCell>

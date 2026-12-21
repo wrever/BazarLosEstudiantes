@@ -39,6 +39,7 @@ export async function saveProduct(
     const description = String(formData.get("description") ?? "").trim();
     const categoryId = String(formData.get("categoryId") ?? "");
     const imageUrlField = String(formData.get("imageUrl") ?? "").trim() || null;
+    const removeImage = String(formData.get("removeImage") ?? "") === "1";
     const imageFile = formData.get("imageFile");
     const file =
       imageFile instanceof File && imageFile.size > 0 ? imageFile : null;
@@ -63,7 +64,9 @@ export async function saveProduct(
       : null;
     const imageUrl = await resolveProductImage(
       file,
-      imageUrlField || existing?.imageUrl || null,
+      removeImage && !file
+        ? null
+        : imageUrlField || existing?.imageUrl || null,
     );
 
     const slug = slugify(name);

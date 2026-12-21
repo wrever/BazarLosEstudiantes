@@ -9,10 +9,21 @@ const ALLOWED = new Set([
   "image/webp",
 ]);
 
+function fileLooksAllowed(file: File) {
+  if (ALLOWED.has(file.type)) return true;
+  const name = file.name.toLowerCase();
+  return (
+    name.endsWith(".jpg") ||
+    name.endsWith(".jpeg") ||
+    name.endsWith(".png") ||
+    name.endsWith(".webp")
+  );
+}
+
 async function assertImage(file: File) {
   if (!file || file.size === 0) throw new Error("Selecciona una imagen.");
   if (file.size > MAX_BYTES) throw new Error("La imagen no puede superar 2 MB.");
-  if (!ALLOWED.has(file.type)) {
+  if (!fileLooksAllowed(file)) {
     throw new Error("Solo se permiten imágenes JPG, PNG o WEBP.");
   }
 }
@@ -36,15 +47,28 @@ export async function resolveProductImage(
       return await uploadProductImage(file);
     } catch (error) {
       console.error("Supabase upload failed, falling back:", error);
+      if (process.env.VERCEL) {
+        throw new Error(
+          "No se pudo subir la imagen. Intenta de nuevo con JPG, PNG o WEBP.",
+        );
+      }
     }
   }
 
-  // Fallback local / writable filesystem (dev y algunos hosts)
-  const ext = file.type.includes("png")
-    ? "png"
-    : file.type.includes("webp")
-      ? "webp"
-      : "jpg";
+  if (process.env.VERCEL) {
+    throw new Error(
+      "Falta configurar el almacenamiento de imágenes en el servidor.",
+    );
+  }
+
+  // Fallback local / writable filesystem (dev)
+  const lower = file.name.toLowerCase();
+  const ext =
+    file.type.includes("png") || lower.endsWith(".png")
+      ? "png"
+      : file.type.includes("webp") || lower.endsWith(".webp")
+        ? "webp"
+        : "jpg";
   const name = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
   const dir = path.join(process.cwd(), "public", "uploads");
   await mkdir(dir, { recursive: true });

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import type { Category, Product } from "@prisma/client";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { saveProduct, type ActionState } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,9 +27,39 @@ export function ProductForm({
 }) {
   const isEdit = Boolean(product);
   const [state, action, pending] = useActionState(saveProduct, initial);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(product?.imageUrl ?? null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const [fileName, setFileName] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  function onFileChange(file: File | null) {
+    if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
+    if (!file) {
+      setPreview(removeImage ? null : (product?.imageUrl ?? null));
+      setFileName("");
+      return;
+    }
+    setRemoveImage(false);
+    setFileName(file.name);
+    setPreview(URL.createObjectURL(file));
+  }
+
+  function clearImage() {
+    if (fileRef.current) fileRef.current.value = "";
+    if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
+    setPreview(null);
+    setFileName("");
+    setRemoveImage(true);
+  }
 
   return (
-    <form action={action} encType="multipart/form-data">
+    <form action={action}>
       <Card className="rounded-2xl border-border/70 shadow-sm">
         <CardHeader>
           <CardTitle className="font-[family-name:var(--font-display)]">
@@ -37,6 +68,10 @@ export function ProductForm({
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           {product ? <input type="hidden" name="id" value={product.id} /> : null}
+          <input type="hidden" name="removeImage" value={removeImage ? "1" : "0"} />
+          {product?.imageUrl ? (
+            <input type="hidden" name="imageUrl" value={product.imageUrl} />
+          ) : null}
 
           {state?.message ? (
             <div className="md:col-span-2 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -117,39 +152,62 @@ export function ProductForm({
             />
           </div>
 
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="imageFile">Imagen del producto</Label>
-            <Input
-              id="imageFile"
-              name="imageFile"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="h-11 rounded-xl file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm"
-            />
-            <p className="text-xs text-muted-foreground">
-              Sube JPG/PNG/WEBP (máx. 2 MB). Opcional: también puedes pegar una
-              URL abajo.
-            </p>
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="imageUrl">URL de imagen (opcional)</Label>
-            <Input
-              id="imageUrl"
-              name="imageUrl"
-              type="url"
-              placeholder="https://..."
-              defaultValue={product?.imageUrl ?? ""}
-              className="h-11 rounded-xl"
-            />
-            {product?.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={product.imageUrl}
-                alt="Vista previa"
-                className="mt-2 h-24 w-24 rounded-xl object-cover ring-1 ring-border"
-              />
-            ) : null}
+          <div className="space-y-3 md:col-span-2">
+            <Label>Imagen del producto</Label>
+            <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-border bg-muted/30 p-4 sm:flex-row sm:items-center">
+              <div className="flex h-36 w-full items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border sm:w-36">
+                {preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={preview}
+                    alt="Vista previa"
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1 px-3 text-center text-muted-foreground">
+                    <ImagePlus className="size-7" />
+                    <span className="text-xs">Sin imagen</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col gap-2">
+                <input
+                  ref={fileRef}
+                  id="imageFile"
+                  name="imageFile"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <ImagePlus className="size-4" />
+                    {preview ? "Cambiar imagen" : "Subir imagen"}
+                  </Button>
+                  {preview ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="rounded-full"
+                      onClick={clearImage}
+                    >
+                      <Trash2 className="size-4" />
+                      Quitar
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  JPG, PNG o WEBP. Máximo 2 MB.
+                  {fileName ? ` Archivo: ${fileName}` : ""}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2 md:col-span-2">
