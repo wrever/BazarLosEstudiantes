@@ -12,7 +12,7 @@ Sitio web sencillo para el **Bazar Los Estudiantes** (Sandra Freire), local en A
 
 - Next.js 15 + TypeScript + Prisma + Supabase Postgres
 - NextAuth, Tailwind 4, shadcn/ui
-- Deploy: Vercel → https://bazarlosestudiantes.vercel.app
+- Deploy: Vercel → https://bazarlosestudiantes.cl
 
 ## Costos (informe)
 

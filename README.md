@@ -11,7 +11,7 @@ Contexto del proyecto y notas de trabajo: `MEMORIA.md`.
 - NextAuth (credenciales)
 - Vercel (producción)
 
-**Producción:** https://bazarlosestudiantes.vercel.app
+**Producción:** https://bazarlosestudiantes.cl
 
 ## Arranque
 
