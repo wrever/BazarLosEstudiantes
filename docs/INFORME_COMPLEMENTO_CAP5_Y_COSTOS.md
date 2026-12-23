@@ -1,7 +1,7 @@
 # Complemento al Informe de Avance 1 — Bazar Los Estudiantes
 
 **Uso:** pegar / reemplazar en el documento Word/PDF del informe las secciones indicadas.  
-**Sitio en producción:** https://bazarlosestudiantes.vercel.app  
+**Sitio en producción:** https://bazarlosestudiantes.cl  
 **Contacto oficial del bazar:** +56 9 5420 0362 (WhatsApp y teléfono).
 
 ---
@@ -121,7 +121,7 @@ En relación con la infraestructura, el escenario de producción adoptado es:
 
 Se descarta, para la primera versión, el uso de Vercel Pro o Supabase Pro, porque elevarían el costo anual por sobre lo necesario y no son requisito para cumplir RF-01 a RF-15. Los respaldos se realizan de forma **manual** (exportación periódica de la base), coherente con RNF-06 en un presupuesto acotado.
 
-URL actual de demostración: https://bazarlosestudiantes.vercel.app
+URL actual de demostración: https://bazarlosestudiantes.cl
 
 ---
 
@@ -140,7 +140,7 @@ El sistema web **Bazar Los Estudiantes** se implementó con el siguiente stack, 
 | ORM | Prisma 6 | Modelo de datos y consultas |
 | Base de datos | PostgreSQL en Supabase (Free) | Productos, categorías, movimientos, negocio, usuarios |
 | Validación | Validaciones en Server Actions (+ Zod donde aplique) | Precios, stock, teléfonos |
-| Despliegue | Vercel (Hobby / Free) | Publicación en https://bazarlosestudiantes.vercel.app |
+| Despliegue | Vercel (Hobby / Free) | Publicación en https://bazarlosestudiantes.cl |
 | Almacenamiento de imágenes | Supabase Storage o `/public/uploads` | Fotos de productos |
 
 Esta elección permite cubrir el catálogo público y el panel de inventario **sin costos de licencia**, manteniendo el gasto anual cercano al dominio .cl.
@@ -160,11 +160,11 @@ Buenas prácticas aplicadas:
 
 **Repositorio:** proyecto `BazarLosEstudiantes` (GitHub / entorno del equipo).  
 
-**Demostración en línea:** https://bazarlosestudiantes.vercel.app  
+**Demostración en línea:** https://bazarlosestudiantes.cl  
 
 **Accesos de prueba (panel):**
 
-- URL admin: https://bazarlosestudiantes.vercel.app/admin/login  
+- URL admin: https://bazarlosestudiantes.cl/admin/login  
 - Usuario seed (cambiar en producción): definido en variables de entorno (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
 **Funciones demostrables:**
@@ -194,5 +194,5 @@ Con esto se cumple el entregable de codificación: tecnología documentada, cont
 - [ ] No hablar de Vercel Pro / Supabase Pro como escenario base.  
 - [ ] Capítulo 5 (5.1–5.3) redactado y alineado al sistema real.  
 - [ ] Contacto del negocio: **+56 9 5420 0362**.  
-- [ ] URL de demo: https://bazarlosestudiantes.vercel.app  
+- [ ] URL de demo: https://bazarlosestudiantes.cl  
 - [ ] Actualizar índice / numeración de tablas si el Word lo requiere.
